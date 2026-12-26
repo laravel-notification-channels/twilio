@@ -9,6 +9,7 @@ use NotificationChannels\Twilio\Exceptions\CouldNotSendNotification;
 use NotificationChannels\Twilio\Twilio;
 use NotificationChannels\Twilio\TwilioCallMessage;
 use NotificationChannels\Twilio\TwilioConfig;
+use NotificationChannels\Twilio\TwilioContentTemplateMessage;
 use NotificationChannels\Twilio\TwilioMessage;
 use NotificationChannels\Twilio\TwilioMmsMessage;
 use NotificationChannels\Twilio\TwilioSmsMessage;
@@ -133,6 +134,40 @@ class TwilioTest extends MockeryTestCase
                 'provideFeedback' => true,
                 'validityPeriod' => 120,
                 'mediaUrl' => 'http://example.com',
+            ])
+            ->andReturn(Mockery::mock(MessageInstance::class));
+
+        $this->twilio->sendMessage($message, '+1111111111');
+    }
+
+    #[Test]
+    public function it_can_send_a_content_template_message_without_variables()
+    {
+        $message = new TwilioContentTemplateMessage;
+        $message->contentSid('HXXXXXXXXXXXXXXXXXXXXXXXX');
+
+        $this->config->shouldReceive('getFrom')
+            ->once()
+            ->andReturn('+1234567890');
+
+        $this->config->shouldReceive('isShortenUrlsEnabled')
+            ->once()
+            ->andReturn(false);
+
+        $this->config->shouldReceive('getServiceSid')
+            ->once()
+            ->andReturn(null);
+
+        $this->config->shouldReceive('getDebugTo')
+            ->once()
+            ->andReturn(null);
+
+        $this->twilioService->messages->shouldReceive('create')
+            ->once()
+            ->with('+1111111111', [
+                'from' => '+1234567890',
+                'body' => '',
+                'contentSid' => 'HXXXXXXXXXXXXXXXXXXXXXXXX',
             ])
             ->andReturn(Mockery::mock(MessageInstance::class));
 

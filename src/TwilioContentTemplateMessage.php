@@ -7,12 +7,12 @@ class TwilioContentTemplateMessage extends TwilioSmsMessage
     /**
      * The SID of the content template (starting with H)
      */
-    public ?string $contentSid;
+    public ?string $contentSid = null;
 
     /**
      * The variables to replace in the content template
      */
-    public string|array|null $contentVariables;
+    public string|array|null $contentVariables = null;
 
     /**
      * Set the content sid (starting with H).
