@@ -68,7 +68,7 @@ class TwilioConfig
         return $this->config['ignored_error_codes'] ?? [];
     }
 
-    public function isIgnoredErrorCode(int $code): bool
+    public function isIgnoredErrorCode(int|string $code): bool
     {
         if (in_array('*', $this->getIgnoredErrorCodes(), true)) {
             return true;

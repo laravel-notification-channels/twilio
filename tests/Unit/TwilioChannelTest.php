@@ -13,6 +13,7 @@ use NotificationChannels\Twilio\TwilioCallMessage;
 use NotificationChannels\Twilio\TwilioChannel;
 use NotificationChannels\Twilio\TwilioConfig;
 use NotificationChannels\Twilio\TwilioSmsMessage;
+use PDOException;
 use PHPUnit\Framework\Attributes\Test;
 use Twilio\Exceptions\RestException;
 
@@ -207,6 +208,35 @@ class TwilioChannelTest extends MockeryTestCase
             ->with(Mockery::type(NotificationFailed::class));
 
         $this->expectException(RestException::class);
+
+        $this->channel->send($notifiable, $notification);
+    }
+
+    #[Test]
+    public function it_will_rethrow_exceptions_with_a_string_code()
+    {
+        $notifiable = new NotifiableWithAttribute;
+        $notification = Mockery::mock(Notification::class);
+
+        $this->twilio->config = new TwilioConfig([
+            'ignored_error_codes' => [
+                44444,
+            ],
+        ]);
+
+        // Database exceptions use the SQLSTATE as their code
+        $exception = new class('error') extends PDOException
+        {
+            protected $code = 'HY000';
+        };
+
+        $notification->shouldReceive('toTwilio')->andThrow($exception);
+
+        $this->dispatcher->shouldReceive('dispatch')
+            ->atLeast()->once()
+            ->with(Mockery::type(NotificationFailed::class));
+
+        $this->expectExceptionObject($exception);
 
         $this->channel->send($notifiable, $notification);
     }
