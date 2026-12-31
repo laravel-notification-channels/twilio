@@ -239,6 +239,26 @@ class TwilioTest extends MockeryTestCase
     }
 
     #[Test]
+    public function it_will_ignore_an_empty_debug_number_when_making_a_call()
+    {
+        $message = new TwilioCallMessage('http://example.com');
+        $message->from('+2222222222');
+
+        $this->config->shouldReceive('getDebugTo')
+            ->once()
+            ->andReturn('');
+
+        $this->twilioService->calls->shouldReceive('create')
+            ->once()
+            ->with('+1111111111', '+2222222222', [
+                'url' => 'http://example.com',
+            ])
+            ->andReturn(Mockery::mock(CallInstance::class));
+
+        $this->twilio->sendMessage($message, '+1111111111');
+    }
+
+    #[Test]
     public function it_will_throw_an_exception_in_case_of_a_missing_from_number()
     {
         $this->expectException(CouldNotSendNotification::class);
